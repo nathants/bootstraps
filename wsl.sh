@@ -35,6 +35,7 @@ sudo apt install -y \
     docker-ce \
     docker-ce-cli \
     docker-compose-plugin \
+    dnsutils \
     emacs-nox \
     expect \
     gcc \
