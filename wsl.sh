@@ -53,6 +53,7 @@ sudo apt install -y \
     libsodium-dev \
     libyaml-cpp-dev \
     lldb \
+    lsof \
     make \
     mold \
     net-tools \
