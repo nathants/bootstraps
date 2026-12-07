@@ -12,6 +12,12 @@ deb-src http://deb.debian.org/debian/ sid main contrib non-free non-free-firmwar
 EOF
 
 sudo apt update
+# Debian's ssh.service and ssh.socket both honor this stop file.
+stop=/etc/ssh/sshd_not_to_be_run
+if [[ ! -e /usr/sbin/sshd && ! -e $stop && ! -L $stop ]]; then
+    sudo mkdir -p /etc/ssh
+    echo bootstraps/wsl.sh | sudo tee "$stop" >/dev/null
+fi
 sudo apt upgrade -y
 
 sudo apt install -y \
@@ -91,13 +97,11 @@ sudo systemctl start docker
 bash limits.sh
 bash sshd.sh
 
-mkdir -p ~/.ssh
-chmod 700 ~/.ssh
-curl -s https://github.com/nathants.keys > ~/.ssh/authorized_keys
-chmod 600 ~/.ssh/authorized_keys
-
 sudo systemctl enable ssh
-sudo systemctl enable ssh
+if [[ -f $stop ]] && sudo grep -Fxq bootstraps/wsl.sh "$stop"; then
+    sudo rm "$stop"
+    sudo systemctl start ssh
+fi
 
 sudo rm -f /etc/profile.d/70-systemd-shell-extra.sh
 sudo rm -f /etc/profile.d/80-systemd-osc-context.sh
